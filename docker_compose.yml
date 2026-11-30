@@ -1,0 +1,10 @@
+name: Gb2
+
+services:
+  admin:
+    build: 
+      context: ./admin
+      dockerfile: dockerfile
+    container_name: Gb2
+    ports:
+      - "8001:80"
