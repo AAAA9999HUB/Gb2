@@ -5,6 +5,13 @@ services:
     build: 
       context: ./admin
       dockerfile: dockerfile
-    container_name: Gb2
     ports:
       - "8001:80"
+
+  fastapi:
+    build:
+      context: ./fastapi
+      dockerfile: fastapi/Dockerfile
+    ports:
+      - "8002:8000"
+
