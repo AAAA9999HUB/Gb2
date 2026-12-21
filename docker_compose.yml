@@ -2,11 +2,23 @@ name: Gb2
 
 services:
   admin:
-    build: 
+    build:
       context: ./admin
       dockerfile: dockerfile
     ports:
       - "8001:80"
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: adminadmin
+      POSTGRES_DB: database
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
 
   fastapi:
     build:
@@ -14,6 +26,11 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8002:8004"
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+    depends_on:
+      - db
 
-    
-
+volumes:
+  pgdata:
