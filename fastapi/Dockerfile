@@ -1,11 +1,10 @@
 FROM python:3.12-slim
 
-COPY fastapi/ fastapi/
+WORKDIR /app
 
-WORKDIR /
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-RUN pip install fastapi[standard]
+COPY . .
 
-EXPOSE 8000
-
-CMD ["fastapi", "run", "fastapi/main.py"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8004"]
