@@ -1,12 +1,16 @@
 from datetime import date
+from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 import db
 
 app = FastAPI()
+
+BASE_DIR = Path(__file__).parent
 
 
 # ---------- your existing routes (unchanged) ----------
@@ -18,6 +22,13 @@ def read_root():
 @app.post("/")
 def create_root(name: str , age: int):
     return {"Hello": name, "You are": {age} }
+
+
+# ---------- visitor search page ----------
+
+@app.get("/search")
+def search_page():
+    return FileResponse(BASE_DIR / "search.html")
 
 
 # ---------- internship posts ----------

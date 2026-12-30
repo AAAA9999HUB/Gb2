@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internship Board</title>
+<style>
+  :root {
+    --ink: #0F1B2D;
+    --paper: #F6F7F4;
+    --teal: #19A38C;
+    --amber: #F0A93B;
+    --muted: #4A5568;
+    --line: #D3D9D2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, Arial, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 44px 0 64px;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 20px; }
+  h1 { margin: 0 0 8px; font-size: 2.2rem; }
+  header p { margin: 0; color: #B9C4D0; font-size: 1.1rem; }
+  .searchbox { margin-top: -32px; }
+  input {
+    width: 100%;
+    padding: 18px 22px;
+    font-size: 1.15rem;
+    color: var(--ink);
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    outline: none;
+  }
+  input:focus { border-color: var(--teal); }
+  #status { margin: 20px 4px 4px; color: var(--muted); font-size: 1rem; }
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin: 14px 0;
+  }
+  .card h2 { margin: 0 0 4px; font-size: 1.3rem; }
+  .meta { color: var(--muted); margin-bottom: 10px; }
+  .tag {
+    display: inline-block;
+    background: var(--amber);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 3px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .desc { margin: 0 0 10px; line-height: 1.5; }
+  .deadline { margin: 0; color: var(--teal); font-weight: 600; }
+  footer { text-align: center; color: var(--muted); padding: 32px 0 48px; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Internship Board</h1>
+    <p>Type a word to find internships: a company, a city, or a field.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="searchbox">
+    <input id="q" type="search" placeholder="Search, for example: network" autocomplete="off" autofocus>
+  </div>
+  <p id="status" aria-live="polite"></p>
+  <section id="results"></section>
+</main>
+
+<footer>Internship Board · class project</footer>
+
+<script>
+  const box = document.getElementById("q");
+  const list = document.getElementById("results");
+  const statusLine = document.getElementById("status");
+  let timer = null;
+  let requestId = 0;
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function render(posts, q) {
+    list.innerHTML = "";
+    if (posts.length === 0) {
+      statusLine.textContent = q ? "No internships found for “" + q + "”." : "No internships yet.";
+      return;
+    }
+    const count = posts.length === 1 ? "1 internship" : posts.length + " internships";
+    statusLine.textContent = q ? count + " found" : count;
+
+    for (const p of posts) {
+      const card = el("article", "card");
+      card.appendChild(el("h2", "", p.title));
+      card.appendChild(el("div", "meta", p.company + " · " + p.location));
+      card.appendChild(el("span", "tag", p.field));
+      if (p.description) card.appendChild(el("p", "desc", p.description));
+      if (p.deadline) card.appendChild(el("p", "deadline", "Apply by " + p.deadline));
+      list.appendChild(card);
+    }
+  }
+
+  async function load(q) {
+    const myId = ++requestId;
+    statusLine.textContent = "Searching…";
+    try {
+      const res = await fetch("/posts?search=" + encodeURIComponent(q));
+      if (!res.ok) throw new Error("Server error " + res.status);
+      const posts = await res.json();
+      if (myId !== requestId) return;   // a newer search already started
+      render(posts, q);
+    } catch (err) {
+      if (myId !== requestId) return;
+      list.innerHTML = "";
+      statusLine.textContent = "Could not load internships. Please try again.";
+    }
+  }
+
+  box.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => load(box.value.trim()), 250);
+  });
+
+  load("");
+</script>
+</body>
+</html>
